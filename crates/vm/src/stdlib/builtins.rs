@@ -1760,8 +1760,7 @@ mod builtins {
                 .set_item(vm.ctx.intern_str(".type_params"), type_params, vm)?;
         }
 
-        let classcell = function.invoke_with_locals(().into(), Some(namespace.clone()), vm)?;
-        let classcell = <Option<PyCellRef>>::try_from_object(vm, classcell)?;
+        let body_result = function.invoke_with_locals(().into(), Some(namespace.clone()), vm)?;
 
         if let Some(orig_bases) = orig_bases {
             namespace.as_object().set_item(
@@ -1793,7 +1792,7 @@ mod builtins {
         }
 
         // only check cell if cls is a type and cell is a cell object
-        if let Some(ref classcell) = classcell
+        if let Some(classcell) = body_result.downcast_ref::<PyCell>()
             && class.fast_isinstance(vm.ctx.types.type_type)
         {
             let cell_value = classcell.get().ok_or_else(|| {

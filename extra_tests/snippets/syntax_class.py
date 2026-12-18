@@ -318,3 +318,6 @@ class _(metaclass=meta): pass
 # check that non-callables don't fail on an absent prepare:
 with assert_raises(TypeError, _msg="'int' object not callable"):
     class _(metaclass=20): pass
+
+# __build_class__ ignores a class body result that isn't a cell.
+assert __build_class__(lambda: 42, "Example").__name__ == "Example"
